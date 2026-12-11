@@ -1,27 +1,60 @@
-# 🛡️ PhishGuard AI — Hybrid Threat Detection & Security Triage
+# 🛡️ PhishGuard AI
+### Local-First Hybrid Explainable AI (XAI) Cybersecurity Triage System
 
-**PhishGuard AI** is a local, offline-capable cybersecurity triage platform that combines **Live Threat Intelligence** with **Explainable Machine Learning** to detect phishing URLs, analyze suspicious emails, and inspect file cryptographic hashes.
-
----
-
-## ✨ Key Features
-
-1. **🔗 URL AI Scanner (Hybrid Detection + Explainable AI)**
-   - **Layer 1 (Live Threat Feed):** Instant `O(1)` lookup against active phishing URLs fetched from **OpenPhish** (cached locally in `live_blacklist.txt` for offline resilience).
-   - **Layer 2 (Static ML Engine):** A **Random Forest Classifier** (`300` trees, `22` engineered lexical/structural features) trained on balanced phishing and legitimate URLs (`87.55%` Accuracy, `88.61%` Precision, `86.30%` Recall).
-   - **Advanced Attack Detection:** Detects **IDN Homograph / Punycode (`xn--`)** lookalike domains, URL `@` userinfo tricks, brand/subdomain spoofing, and URL shorteners.
-   - **Explainable Breakdown:** Displays clear feature indicators alongside risk scores and exports downloadable `.txt` security reports.
-
-2. **📧 Email Phishing Analyzer**
-   - Detects psychological social-engineering tactics (urgency, credential harvesting, financial lures, reward scams) and aggressive formatting.
-   - Automatically extracts embedded URLs via Regex and evaluates each link using the ML model and live blacklist.
-
-3. **📁 File Hash Inspector**
-   - Safely computes **SHA-256** and **MD5** cryptographic hashes in memory without executing the uploaded file.
+**PhishGuard AI** is a lightweight, offline-capable cybersecurity triage application built to detect phishing URLs, social-engineering emails, and suspicious files in real time—with **zero cloud dependency** and **zero data leakage**.
 
 ---
 
-## 🚀 Quick Start (Local Setup)
+## 🚀 Key Capabilities
+
+* **Hybrid URL Threat Detection (ML + Deterministic Rules):**
+  * **Supervised Ensemble ML:** Powered by a **300-tree Random Forest Classifier** (`n_estimators=300`, `max_features='sqrt'`, `min_samples_leaf=2`) trained on **22 lexical and structural URL features** (including Shannon entropy, domain/path lengths, special symbol ratios, IP-in-URL patterns, and subdomain depth).
+  * **IDN Homograph & Punycode Defense:** Detects internationalized domain spoofing (`xn--` encoding) and visual brand impersonation tricks.
+  * **Threat Feed Integration:** Matches URLs against a live **OpenPhish** blacklist (`live_blacklist.txt`) with seamless local fallback when offline.
+  * **Explainable AI (XAI) Verdict:** Outputs calibrated risk probabilities alongside clear, human-readable reasons explaining *why* a URL was flagged.
+* **Email Social-Engineering Analyzer:**
+  * Scans email bodies for psychological manipulation triggers (artificial urgency, credential-harvesting lures, financial pretexting) and extracts embedded links for immediate inspection.
+* **Safe In-Memory File Hash Inspector:**
+  * Computes cryptographic **`SHA-256`** and **`MD5`** file digests directly in memory without executing or writing untrusted binaries to disk.
+
+---
+
+## 🏗️ System Architecture & Design Principles
+
+| Dimension | Specification |
+| :--- | :--- |
+| **AI Paradigm** | Supervised Classical Machine Learning (Non-Parametric Ensemble — Bagging) + Explainable AI (XAI) |
+| **Architecture** | Hybrid Neuro-Symbolic (Deterministic Security Rules + Probabilistic ML Inference) |
+| **Execution Model** | **100% Local-First / Air-Gapped Ready** (Runs on standard CPUs; optional internet only for threat-feed sync) |
+| **Privacy & Cost** | Zero cloud API calls, zero token/context limits, and zero inference cost per scan |
+
+---
+
+## 🛠️ Tech Stack
+
+* **Language:** Python 3.x
+* **Frontend UI:** `Streamlit`
+* **Machine Learning & Data:** `scikit-learn`, `pandas`, `joblib`
+* **Security & Parsing (Standard Library):** `urllib.parse`, `re`, `math` (Shannon Entropy), `hashlib` (`MD5` / `SHA-256`)
+
+---
+
+## 📂 Project Structure
+
+```text
+PhishGuard-AI/
+├── app.py                  # Main Streamlit web application & triage dashboard
+├── train_model.py          # Feature engineering pipeline & Random Forest training script
+├── phishing_model.pkl      # Serialized 300-tree Random Forest model
+├── live_blacklist.txt      # Local cached OpenPhish threat feed
+├── run.bat                 # One-click Windows launcher script
+├── requirements.txt        # Python dependencies
+└── README.md               # Project documentation
+```
+
+---
+
+## ⚙️ Installation & Local Setup
 
 1. **Clone the repository:**
    ```bash
@@ -29,26 +62,29 @@
    cd PhishGuard-AI
    ```
 
-2. **Create a virtual environment, install dependencies, and train/load the model:**
+2. **Install dependencies:**
    ```bash
-   python -m venv .venv
-   .\.venv\Scripts\activate
    pip install -r requirements.txt
-   python train_model.py
+   ```
 
 3. **Run the application:**
-   ```bash
-   streamlit run app.py
-   ```
-   *(On Windows, you can also double-click `Run_PhishGuard.bat` for 1-click launch.)*
+   * **Windows (One-Click):** Double-click `run.bat`
+   * **Cross-Platform (Terminal):**
+     ```bash
+     streamlit run app.py
+     ```
 
-4. **(Optional) Retrain the model from scratch:**
-   Place `phishing_data.csv` in the root directory and run:
+4. *(Optional)* **Retrain the model from scratch:**
    ```bash
    python train_model.py
    ```
 
 ---
 
-## ⚠️ Disclaimer
-This tool is developed for educational, research, and defensive security triage purposes. Static URL analysis should be complemented with dynamic sandboxing and domain/email header checks in production environments.
+## 👨‍💻 Author & Exhibition
+Architected and developed by **Marwan Brawy** (Team **ZeroPhish**) — Faculty of Artificial Intelligence & Information, Horus University in Egypt (HUE) | **AXIS Projects Exhibition**.
+
+---
+
+## 🔒 Disclaimer
+This tool is developed for educational, defensive triage, and cybersecurity research purposes. Always verify critical security alerts within an isolated environment.
